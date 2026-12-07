@@ -46,7 +46,9 @@ test('登录大厅：素材、显隐、注册登录、错误反馈及响应式',
  await evaluate('document.querySelector("[data-section=games]").click();document.querySelector(".friend-toggle").click()');assert.ok(await evaluate('!document.querySelector("#friendDrawer").hidden'));await evaluate('document.querySelector("#closeFriends").click()');
  if(process.env.LOBBY_SCREENSHOTS==='1'){await pause(250);const shot=await command('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(root,'.tmp-hub-games.png'),Buffer.from(shot.data,'base64'));}
  await until('document.querySelector(".bgm-dock")!==null');
- assert.equal(await evaluate('getComputedStyle(document.querySelector(".bgm-dock")).color'),'rgb(30, 41, 59)');
+ assert.equal(await evaluate('getComputedStyle(document.querySelector(".bgm-dock")).color'),'rgb(220, 232, 248)');
+ assert.ok(await evaluate('document.body.classList.contains("hub-active")'));
+ assert.equal(await evaluate('getComputedStyle(document.querySelector("#gameLaunch")).backgroundColor'),'rgba(0, 0, 0, 0)');
  await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
  await evaluate('document.querySelector("#logout").click()');await until('document.querySelector("#auth") && !document.querySelector("#auth").classList.contains("hidden") && typeof authMode!=="undefined"');
