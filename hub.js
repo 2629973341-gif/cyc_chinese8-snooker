@@ -11,7 +11,6 @@ const hubLayout=hubEl('div',undefined,'hub-layout'),library=hubEl('aside',undefi
 for(const [id,name,,symbol]of hubGames){const b=hubEl('button');b.dataset.game=id;b.append(hubEl('span',symbol,'game-symbol'),hubEl('span',name));b.onclick=()=>{hubSelected=id;refreshHub();};library.append(b);}
 stage.innerHTML='<section class="game-banner"><span id="gameSymbol"></span><div><small>BLACK GOLD / GAME LIBRARY</small><h1 id="gameName"></h1><p id="gameSlogan"></p></div></section><section id="gameLaunch" class="card"></section>';
 hubLayout.append(library,stage);app.append(hubLayout);
-hubNav.append(library);
 const roomCard=roomEl.closest('.card');document.querySelector('#gameLaunch').append(roomCard);
 const personal=hubEl('section',undefined,'hub-personal');personal.hidden=true;personal.innerHTML='<section class="card profile-hero"><div class="profile-avatar"></div><div><small>PLAYER PROFILE</small><h1 id="profileName"></h1><span id="profileAccount"></span></div><form id="nicknameForm"><label for="nickname">个人昵称</label><div><input id="nickname" maxlength="24" required><button>保存</button></div></form></section><div id="profileTotals" class="profile-totals"></div><section class="card"><h2>游戏时长与排名</h2><p id="playtimeNote" class="mini"></p><div id="profileGames"></div></section><div id="profileRecords" class="profile-records"></div>';app.append(personal);
 document.querySelector('#profileRecords').append(historyCard,leaderboardCard);
