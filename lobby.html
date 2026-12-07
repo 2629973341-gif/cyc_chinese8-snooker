@@ -23,9 +23,9 @@ const historyCard=document.createElement("section");historyCard.className="card 
 async function api(url,options={}){const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}}),payload=await response.json().catch(()=>({}));if(!response.ok)throw Error(payload.error||"请求失败");return payload}
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),1800)}
 function statusText(status){if(status&4)return"游戏中";if(status&2)return"房间中";if(status&1)return"在线";return"离线"}function statusClass(status){return status&6?"busy":status&1?"online":""}function modeText(mode){return mode==="SNOOKER"?"斯诺克":mode==="CHESS"?"中国象棋":mode==="CHESS_BLIND"?"中国象棋·盲棋":mode==="FIVE"?"五子棋":mode==="GO"?"围棋":mode==="MAHJONG"?"泉州麻将":"中式八球"}function playTypeText(type){return type==="AI"?"对战人机":type==="PRACTICE"?"练习模式":"在线 1v1"}function gameUrl(room){const pages={CHESS:"/chess.html",CHESS_BLIND:"/chess.html",FIVE:"/five.html",GO:"/go.html",MAHJONG:"/mahjong.html"};return`${pages[room.mode]||"/billiards.html"}?room=${room.id}`}function escapeHtml(value){const node=document.createElement("div");node.textContent=value;return node.innerHTML}
-function connectEvents(){events?.close();events=new EventSource("/api/events");events.onmessage=event=>{const message=JSON.parse(event.data);if(message.type==="ROOM_STARTED"&&message.room){location.href=gameUrl(message.room);return}if(message.type==="ROOM_CLOSED")toast(message.reason||"房间已关闭");clearTimeout(refreshTimer);refreshTimer=setTimeout(load,100)}}
+function connectEvents(){events?.close();events=new EventSource("/api/events");events.onmessage=event=>{const message=JSON.parse(event.data);window.dispatchEvent(new CustomEvent("lobby-event",{detail:message}));if(message.type==="ROOM_STARTED"&&message.room){location.href=gameUrl(message.room);return}if(message.type==="ROOM_CLOSED")toast(message.reason||"房间已关闭");clearTimeout(refreshTimer);refreshTimer=setTimeout(load,100)}}
 async function load(){try{data=await api("/api/bootstrap");auth.classList.add("hidden");app.classList.remove("hidden");$("#meName").textContent=data.me.username;render();if(!events)connectEvents()}catch(error){if(error.message.includes("登录")){auth.classList.remove("hidden");app.classList.add("hidden");events?.close();events=null}else toast(error.message)}}
-function render(){renderRoom();renderFriends();renderNotices();loadLeaderboard();loadMatchHistory()}
+function render(){renderRoom();renderFriends();renderNotices();loadLeaderboard();loadMatchHistory();window.dispatchEvent(new Event("lobby-render"))}
 function renderMahjongRoom(active){
  const host=active.host.id===data.me.id,started=active.status==="STARTED",pvp=active.playType==="PVP",seats=active.seats||[active.host,null,active.guest,null],humans=seats.filter(p=>p&&!p.isAI).length;
  const modes=[["EIGHT","中式八球"],["SNOOKER","斯诺克"],["CHESS","中国象棋"],["CHESS_BLIND","象棋·盲棋"],["FIVE","五子棋"],["GO","围棋"],["MAHJONG","泉州麻将"]];
@@ -47,4 +47,5 @@ $("#logout").onclick=()=>act(async()=>{await api("/api/auth/logout",{method:"POS
 </script>
 <link rel="stylesheet" href="/lobby-theme.css">
 <script src="/lobby-appearance.js"></script>
+<link rel="stylesheet" href="/hub.css"><script src="/hub.js"></script>
 </body></html>

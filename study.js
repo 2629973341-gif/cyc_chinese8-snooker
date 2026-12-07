@@ -167,6 +167,6 @@ async function init(){try{
  const theme=setting('theme');if(theme==='light')document.body.dataset.theme=theme;font(0);for(const [name,key,lo,hi]of[['sidebar-width','sidebar',145,390],['problem-width','problem',265,1000],['terminal-height','terminal',85,500]]){const value=Number(setting(key));if(value>=lo&&value<=hi)document.documentElement.style.setProperty('--'+name,value+'px');}
  if(setting('catalog')==='hidden'){$('#workspace').classList.add('catalog-collapsed');$('#catalogToggle').classList.remove('active');}
  catalog=await api('/api/study/catalog');$('#account').textContent=catalog.me.username;$('#app').hidden=false;$('#mode').replaceChildren(...catalog.modes.map(m=>{const o=node('option',m.name);o.value=m.id;return o;}));if(modeNames[setting('mode')])mode=setting('mode');$('#mode').value=mode;
- $('#syncedAt').textContent='题单 '+new Date(catalog.syncedAt).toLocaleDateString('zh-CN');totals();renderList();const id=location.hash.slice(1);await selectProblem(catalog.problems.some(p=>p.id===id)?id:'1');await checkRunner();await loadDashboard();
+ $('#syncedAt').textContent='题单 '+new Date(catalog.syncedAt).toLocaleDateString('zh-CN');const requestedPlan=new URLSearchParams(location.search).get('plan');if(catalog.plans.some(p=>p.id===requestedPlan))plan=requestedPlan;totals();renderList();const id=location.hash.slice(1);await selectProblem(catalog.problems.some(p=>p.id===id)?id:'1');await checkRunner();await loadDashboard();
  }catch(e){toast(e.message);}}
 init();
